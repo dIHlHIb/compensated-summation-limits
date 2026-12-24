@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "How many terms can a compensated sum take before a rounded result can be wrong?"
+type: software
+authors:
+  - alias: dIHlHIb
+version: 1.0.0
+date-released: 2026-12-24
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - floating-point arithmetic
+  - compensated summation
+  - correct rounding
+  - error-free transformation
+references:
+  - type: article
+    title: "A note on Dekker's FastTwoSum algorithm"
+    authors:
+      - family-names: Lange
+        given-names: Marko
+      - family-names: Oishi
+        given-names: "Shin'ichi"
+    journal: "Numerische Mathematik"
+    volume: 145
+    year: 2020
+    doi: 10.1007/s00211-020-01114-2

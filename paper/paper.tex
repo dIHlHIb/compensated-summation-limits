@@ -1,0 +1,492 @@
+\documentclass{note}
+\usepackage{amsmath}
+\newcommand{\RN}{\operatorname{RN}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\proof}{\par\noindent\emph{Proof.}\ }
+\newcommand{\qed}{\hfill\rule{5pt}{5pt}\par\vskip 4pt}
+\title{How many terms can a compensated sum take\\ before a rounded result can be wrong?}
+\author{dIHlHIb}
+\date{24 December 2026. Preprint, not reviewed by a journal or by a human expert.}
+\begin{document}
+\maketitle
+\begin{abstract}
+Neumaier's compensated summation keeps a running sum $s$ and a separate running sum $c$
+of the rounding errors, and returns $s+c$ rounded once. For binary
+floating-point arithmetic of precision $p\ge7$, rounding to nearest even, and normal inputs in
+$D+1$ consecutive binades we determine the largest $n$ for which the returned value is the
+correctly rounded exact sum for \emph{every} prefix of \emph{every} input of length $n$.
+With $r=p-D\ge3$, $P=2^r$ and $H=2^{\lceil r/2\rceil}$ it is the integer nearest to
+$2H/3+P/H$. A sufficient bound for one binade, $156\,587\,349$ terms in binary64,
+has been known since 2020 (Lange and Oishi). New, as far as we could find, are the exact limit,
+with an explicit input that fails at the next term, its dependence on
+the exponent span $D$, one additional safe term in half of the cases, the exact limit for
+nonnegative inputs, and the fact that second-order compensation fails at the same length.
+The obstacle is the double rounding in the last addition, not lost information.
+\end{abstract}
+
+\section{The question}
+Let $\RN$ be rounding to nearest, ties to even, in radix 2 and precision $p$ (leading bit
+included). The algorithm studied here goes back to Pichat \cite{Pichat} and Neumaier
+\cite{Neumaier} and is also called Kahan--Babu\v{s}ka summation. Start with $s_0=c_0=0$. For the input $x_i$ let $(a,b)$ be
+the pair $(s_{i-1},x_i)$ ordered so that $|a|\ge|b|$, and compute
+\begin{equation}\label{e:alg}
+ s_i=\RN(a+b),\qquad e_i=\RN(\RN(a-s_i)+b),\qquad c_i=\RN(c_{i-1}+e_i),\qquad
+ y_i=\RN(s_i+c_i).
+\end{equation}
+Here $y_i$ is the output after $i$ terms; it is not fed back. This is \emph{not} Kahan's
+loop, which feeds the correction into the next addition. Sum2 of Ogita, Rump and Oishi \cite{ORO}
+produces the same numbers with another way of computing $e_i$.
+Write $X_i=x_1+\dots+x_i$ for the exact sum. The output is \emph{correct} if
+$y_i=\RN(X_i)$, where the sign of zero is ignored.
+
+\paragraph{Admissible inputs.} Fix integers $D\ge0$ and $E$. Each $x_i$ is zero or a normal number with
+\begin{equation}\label{e:range}
+ 2^{E-D}\le|x_i|<2^{E+1}.
+\end{equation}
+Signs and order are arbitrary. Underflow is gradual, $E-D\ge e_{\min}$ and
+$E+\lceil\log_2n\rceil+1\le e_{\max}$, so that nothing overflows. The bounds
+\eqref{e:range} are a promise. Not all $D+1$ binades have to occur.
+
+\begin{theorem}\label{t:main}
+Let $p\ge7$, $r=\max(0,p-D)$, and for $r\ge3$ put $P=2^r$, $H=2^{\lceil r/2\rceil}$,
+\[
+ K=\text{the integer nearest to }\frac{2H}3+\frac PH
+ =\begin{cases}\text{nearest integer to }5H/3,&r\text{ even},\\
+ \text{nearest integer to }7H/6,&r\text{ odd}.\end{cases}
+\]
+For $r=0,1,2$ put $K=r+2$. Then $y_1,\dots,y_n$ are correct for all admissible
+inputs of length $n$ if and only if $n\le K$. The same holds for the last output $y_n$ alone.
+\end{theorem}
+
+The fraction $2H/3+P/H$ has fractional part $1/3$ or $2/3$, so ``nearest'' is
+unambiguous. We write $L=K+1$ for the first length at which some input fails.
+
+\begin{theorem}\label{t:pos}
+Let $p\ge7$ and $p-D\ge6$, and let all inputs be admissible and nonnegative. The outputs
+$y_1,\dots,y_n$ are correct for all such inputs if and only if
+$n\le K_+:=\lfloor 2H/3+P/H\rfloor+1$.
+\end{theorem}
+
+So $K_+=K$ or $K_+=K+1$: forbidding cancellation gains at most one term.
+
+\begin{theorem}\label{t:second}
+Let $p\ge7$. Replace the single correction by the second-order correction of Klein \cite{Klein},
+$(c_i,e'_i)=\mathrm{TwoSum}(c_{i-1},e_i)$, $d_i=\RN(d_{i-1}+e'_i)$, and return $\RN(s_i+\RN(c_i+d_i))$ or
+$\RN(\RN(s_i+c_i)+d_i)$. In both versions Theorem~\ref{t:main} holds with
+the same $K$, and Theorem~\ref{t:pos} with the same $K_+$.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{l|r|r|r|r}
+\hline
+format & $p$ & span $D$ & any signs: safe through $K$ & nonnegative: safe through $K_+$ \\ \hline
+bfloat16 & 8 & 0 & 27 & 27 \\
+binary16 & 11 & 0 & 75 & 75 \\
+binary32 & 24 & 0 & 6\,827 & 6\,827 \\
+binary32 & 24 & 8 & 427 & 427\\
+binary64 & 53 & 0 & 156\,587\,349 & 156\,587\,350 \\
+binary64 & 53 & 10 & 4\,893\,355 & 4\,893\,355 \\
+binary64 & 53 & 23 & 54\,613 & 54\,614 \\
+binary64 & 53 & 24 & 38\,229 & 38\,230 \\
+binary64 & 53 & 40 & 149 & 150 \\
+\hline
+\end{tabular}
+\end{center}
+
+These are worst cases. They say nothing about how often a typical long sum is rounded wrongly.
+For $2\le p\le6$ exhaustive search gives the values in Section~\ref{s:small}.
+
+\section{What was known}
+\paragraph{Exactness of the pair.} Lange and Oishi \cite[Section~4.1, Corollary~1]{LO} studied
+the same accumulation, with an unconditional FastTwoSum, for inputs that are multiples of each other's ulp. Inputs in one
+binade satisfy this. They proved that
+the pair $(s_n,c_n)$ represents the sum exactly if, in radix 2,
+\begin{equation}\label{e:LO}
+ n\le 2^q/3+2^{p-q+1},\qquad q=\lfloor(p+3)/2\rfloor .
+\end{equation}
+For $p=53$ this is $n\le156\,587\,349$. Rounding the exact pair once gives the correct result, so the
+safe direction of Theorem~\ref{t:main} for $D=0$ is theirs, up to
+the one term by which $K$ exceeds \eqref{e:LO} when $H$ is a power of 4 (for instance
+26 against 27 for $p=8$, and 6\,826 against 6\,827 for $p=24$). The scale $\sqrt{2^p}$ is older;
+Zhu and Hayes \cite{ZH} accumulate in such pairs, one for each exponent. The residual bound in Lemma~\ref{l:res} is
+the one of \cite{LO}. For $D>0$ their hypothesis can fail, but the
+argument adapts with little change (Section~\ref{s:safe}). Lange \cite{L22} builds a summation algorithm on error-free accumulation
+in floating-point buckets, with sufficient conditions on the number of terms; its accumulators differ from the
+recurrence studied here, and by its abstract the default result is faithfully rounded, with a correctly rounded variant. We did not have a
+clean full text of that paper, so this comparison is incomplete. We do not know a place where
+\eqref{e:LO} is shown to be sharp, where the rounded output is treated separately from the pair, or
+where the exact dependence on $D$ is given.
+
+\paragraph{Impossibility results.} Kornerup, Lef\`evre, Louvet and Muller \cite{KLLM}
+proved, under suitable conditions, that no algorithm that uses only additions and
+subtractions rounded to nearest, without tests, always returns the correctly rounded sum of
+$n\ge3$ numbers. Sum2, which computes the numbers in \eqref{e:alg} without tests, is such an
+algorithm. So with an unlimited span of exponents failure at $n=3$ is no surprise. The question here is the exact trade-off when the span
+is limited. Boldo and Melquiond \cite{BM} remove precisely the double rounding that causes our
+failures, by rounding an intermediate sum to odd.
+
+\paragraph{Error bounds.} Ogita, Rump and Oishi \cite{ORO} bound the error of Sum2 by
+$u|X_n|$ plus a term of order $n^2u^2\sum|x_i|$, $u=2^{-p}$, and describe the quality of such results as if computed
+in twice the working precision and then rounded. Their precise statement is the error bound, and nothing here contradicts it. The
+informal description should not be read as a statement about the returned number: for $p=53$, $D=23$, $n=54\,614$ the
+exact sum fits in 106 bits, so a computation in doubled precision with one final rounding
+is correct, while Sum2 returns the neighbouring number. Lange and Rump
+\cite{LR} give conditions for faithful rounding of
+computations with pairs, up to about $2^{(p-1)/2}$ operations. This is the same scale but another
+property. Demmel and Hida \cite{DH} give sharp length thresholds
+for sorted summation in a wider accumulator. Gao and Baidoo \cite{GB} recently gave error
+bounds for compensated loops that feed the correction back into the running sum, which is not the recurrence \eqref{e:alg}.
+They give no length up to which a result is exact or correctly rounded. Rump, Ogita and Oishi \cite{ROO} give a different algorithm, with
+tests, that does return the rounded-to-nearest sum.
+
+\section{Notation and two lemmas}
+Measure all quantities in units of $2^E$ and put
+\[
+ U=2^{1-p},\qquad F=2^{-D},\qquad t=FU,\qquad N=2H,\qquad B=NU .
+\]
+So $F\le|x_i|<2$ for nonzero inputs, and $U$ is the spacing of floating-point numbers in $[1,2)$. All inputs are multiples of $t$, hence all
+computed quantities are, because rounding a multiple of $t$ gives a multiple of $t$. Every multiple of $t$ up to
+$2^pt=2F$ in magnitude is a floating-point number; for $D\le p$ we have $2F=PU$. The local error is exact
+\cite{BJMM}:
+\begin{equation}\label{e:exact}
+ s_i+e_i=s_{i-1}+x_i .
+\end{equation}
+We write $C_i=c_{i-1}+e_i$ for the low part before rounding, so $c_i=\RN(C_i)$. As long as
+$C_1,\dots,C_{i-1}$ were rounded without error, $X_i=s_i+C_i$.
+
+\begin{lemma}\label{l:res}
+Let $w_1=0$ and $w_i=h$ for $h<i\le2h$, $h$ a power of two. If $i\le 2^p$, then
+$|s_i|\le2i$ and $|e_i|\le w_iU$. For $h\le i\le2h$,
+\[
+ S_i:=w_1+\dots+w_i=\frac{h^2-1}3+(i-h)h .
+\]
+\end{lemma}
+\proof
+By induction $|s_{i-1}+x_i|\le2i$, and $2i$ is a floating-point number, so $|s_i|\le2i$. As $2i\le4w_i$,
+the spacing is at most $2w_iU$ there and the error at most half of it. For $i=1$ there is no error. The
+complete blocks contribute $1+4+\dots+(h/2)^2=(h^2-1)/3$.
+\qed
+
+\begin{lemma}\label{l:num}
+Let $r\ge3$, $a=\bigl((H^2-1)/3\bigr)\bmod H$ and $m=\lfloor2H/3+P/H\rfloor$. Then
+$a=(H-1)/3$ if $H\equiv1$ and $a=(2H-1)/3$ if $H\equiv2\pmod3$. In the first case
+$2a<H$ and $K=m+1$, in the second $2a>H$ and $K=m$. Moreover
+\[
+ S_m=P-H+a,\qquad S_{m+1}=P+a,\qquad H\le m,\qquad m+2\le2H .
+\]
+\end{lemma}
+\proof
+$(H^2-1)/3$ equals $H(H-1)/3+(H-1)/3$ or $H(H-2)/3+(2H-1)/3$. The fractional part of $2H/3$ is $2/3$ or $1/3$ in
+the two cases, and $P/H$ is an integer. So $m=P/H+(2H-2)/3$ or $m=P/H+(2H-1)/3$. Since
+$P/H$ is $H$ or $H/2$, this gives $m\ge H$ and $m+2\le 2H$ in each case ($H\ge4$).
+Insert $m$ into the formula of Lemma~\ref{l:res} with $h=H$.
+\qed
+
+If $r\ge7$ then $H\ge16$. In the first case of Lemma~\ref{l:num} $H$ is a power of 4 and $a$ is odd. In the second
+case $H\ge32$ for $r\ge7$, and $a$ is odd again.
+
+\section{Safety}\label{s:safe}
+\begin{prop}\label{p:m}
+Let $p\ge7$, $r\ge3$. For $i\le m$ we have $s_i+c_i=X_i$, and $y_i$ is correct.
+\end{prop}
+\proof
+$|C_i|\le S_iU\le S_mU<PU$ by induction, and $C_i$ is a multiple of $t$. So $c_i=C_i$.
+\qed
+
+\begin{prop}\label{p:extra}
+Let $p\ge7$, $r\ge3$ and $2a<H$. Then $y_{m+1}$ is correct.
+\end{prop}
+\proof
+Let $i=m+1$. If $|C_i|\le PU$, then $C_i$ is not rounded and $y_i$ is correct. Let $|C_i|>PU$ and let $\sigma$ be the sign of $C_i$. As
+$|c_m|\le S_mU=(P-H+a)U$, we get $|e_i|>(H-a)U>HU/2$. An argument $s_{i-1}+x_i$ of magnitude at most
+$N$ is rounded with error at most $HU/2$. So the argument exceeds $N$ in magnitude, $|s_i|\ge N$, and
+$s_i$ is a multiple of $B$. Now consider
+\[
+ z=s_i+\sigma PU .
+\]
+$N$ divides $P$, so $z$ is a multiple of $B$. Since $PU=2F\le2$ we have $N-2\le|z|\le2(m+1)+2\le2N$. Hence $z$ is a
+floating-point number, and since $N-2\ge H$ its distance to each neighbour is at least $HU$. The two numbers
+\[
+ X_i=s_i+C_i,\qquad s_i+c_i=s_i+\RN(C_i)
+\]
+differ from $z$ by at most $aU$ and $aU+t$: indeed $PU<|C_i|\le S_{m+1}U=(P+a)U$, and in this
+range the spacing of floating-point numbers is $2t$. We have $aU+t<HU/2$: for $H=4$ because $a=1$ and
+$t<U$ (as $D=p-r\ge3$), for $H\ge16$ because $a+1=(H+2)/3<H/2$. So both numbers round to $z$.
+\qed
+
+Note that the pair $(s_i,c_i)$ may already be inexact at $i=m+1$. The output is
+right although information has been lost.
+
+\paragraph{The short cases.} \emph{$r=0$:} $c_2=e_2$, so $y_2=\RN(X_2)$. \emph{$r=1$} ($P=2$, $F=U$, $K=3$). If all of $x_1,x_2,x_3$ are multiples of $2t$, so are
+the $C_i$, and $|C_3|\le S_3U=3U<2^p\cdot2t=4U$. So $C_3$ is not rounded. Otherwise some $x_j$ is an odd multiple of $t$, and
+then $|x_j|<2^pt=2U$. If $j\le2$, then $|x_1+x_2|<2+U$ and $|s_2|\le2$. If $j=3$, then
+$|s_2|\le4-2U$. In both cases $|s_2+x_3|\leq4$, so $|e_3|\le U$ and $|C_3|\le2U=PU$.
+
+\emph{$r=2$} ($P=4$, $F=2U$, $K=4$). As $S_3=3$, only $y_4$ is in question, and only if
+$|C_4|>4U$. Then $|e_4|>U$ because $|c_3|\le3U$, and $e_4$ has the sign of $C_4$. So $|s_3+x_4|>4$, and by symmetry we may take $s_3+x_4>4$.
+Then $s_4\in[4,8]$ is a multiple of $4U$ and $4U<|C_4|\le5U$. Both $4U$ and $5U$ are floating-point numbers, hence $4U\le|c_4|\le5U$. If $s_4=4$ then
+$e_4>0$; if $s_4=8$ then $e_4<0$. So $z=s_4\pm4U$, with the sign of $C_4$, lies in $[4,8]$, and $s_4+C_4$ and $s_4+c_4$ differ from $z$ by at most $U$.
+The neighbours of $z$ are at distance at least $4U$, except that the lower neighbour of $z=4$ is at distance $2U$. In that case both numbers are in
+$[4-U,4]$, and the tie at $4-U$ goes to 4. So both round to $z$. \qed
+
+With Propositions~\ref{p:m} and \ref{p:extra} the ``if'' part of Theorem~\ref{t:main} is proved.
+
+\section{Failure at the next term}\label{s:fail}
+\subsection{Long case, $r\ge7$}
+Let $j=L=K+1$. We call $2a<H$ the \emph{upper} case, with $j-1=m+1$, and $2a>H$ the
+\emph{lower} case, with $j-1=m$. We construct $x_1,\dots,x_j$ such that all errors have the maximal size $w_iU$ and
+the same sign, and the last term puts the low part on a tie. We use
+$B=4H/2^p\le1/2$, and $B\le1/4$ in the lower case, where $H\ge32$; the extreme cases are $r=p=7$ and $r=p=9$. Also $F/U=P/2$ is a multiple of $2N$, so $F$ is a multiple of $2B$.
+
+\paragraph{Prescribed high parts.} Let $q_0=0$ and $q_i=2i-2B$, for all $1\le i\le j-1$ in the upper case
+and for $1\le i\le H$ in the lower case. In the lower case let further
+\[
+ q_i=\begin{cases}N+\frac32,&H<i<j-1,\ i\text{ odd},\\ N+2+F,&H<i<j-1,\ i\text{ even},\\
+ N+2B+F,&i=j-1 .\end{cases}
+\]
+Let $\eta=1$ in the upper case with $D=0$, and $\eta=0$ otherwise. Let $v_i=w_i$, except $v_{j-1}=w_{j-1}-\eta$. Put
+\begin{equation}\label{e:x}
+ x_i=q_i-q_{i-1}-v_iU\qquad(1\le i<j).
+\end{equation}
+
+\begin{lemma}\label{l:wit}
+The $x_i$, $i<j$, are admissible, $s_i=q_i$, $e_i=-v_iU$, and $c_{j-1}=-SU$ with $S=S_{j-1}-\eta$, without
+any rounding of the low part.
+\end{lemma}
+\proof
+\emph{Admissible.} The first input is $2-2B$. The next ones are $2-v_iU$, between $1$ and 2. In the lower case
+$m-H$ is $(2H-1)/3$ or $(H-2)/6$, for $P=H^2$ and $P=H^2/2$; both are odd and at least 5. So $H+1$ and $j-1=m$ are odd, and the remaining
+inputs are, as $HU=B/2$,
+\[
+ \tfrac32+\tfrac32B,\qquad \pm\bigl(\tfrac12+F\bigr)-\tfrac12B,\qquad -2+\tfrac32B .
+\]
+All magnitudes are in $[F,2)$, and all inputs are multiples of $U$ below 2, thus floating-point numbers.
+
+\emph{High parts.} The first input is a floating-point number. For $i\ge2$ the argument of the rounding is $q_i-v_iU$. In the regular part
+$2w_i<q_i<4w_i$, where the spacing is $2w_iU$, and $q_i$ is a multiple of
+$4w_iU$, since both $2i$ and $2B=4HU$ are. In the other part $N<q_i<2N$, the spacing is $B=2HU$, $w_i=H$, and $q_i$ is a
+multiple of $2B$. So $q_i-w_iU$ is a tie that goes to $q_i$, and $q_i-(w_i-1)U$ rounds to $q_i$ all the more.
+
+\emph{Low parts.} Through $m$ they are exact by Proposition~\ref{p:m}. In the upper case $C_{m+1}=-(P+a-\eta)U$ lies between
+$PU$ and $2PU$ in magnitude, where the spacing is $2t$. For $D\ge1$ it is a multiple of $U$,
+hence of $2t$. For $D=0$, $t=U$ and $P+a-1$ is even.
+\qed
+
+\paragraph{The last term.} Let $T=P+H$ in the upper and $T=P+H/2$ in the lower case, and $R=T-S$. Then
+$R=H-a+\eta$ or $R=3H/2-a=(5H+2)/6$, and in both cases $R\ge1$ and $R+1<H$ (as $a\ge5$, or $H>8$). Let
+\begin{equation}\label{e:last}
+ x_j=-F-RU+\delta t,\qquad\delta\in\{1,-1\}.
+\end{equation}
+This is a multiple of $t$ with $F\le|x_j|<2F$, so it is admissible. Put $q=q_{j-1}-F$, a multiple of $B$. In the
+upper case $q\ge2(H+3)-2B-F>N$, in the lower case $q=N+2B$. As $RU+t<HU=B/2$, we get
+$s_j=q$ and $C_j=-SU-RU+\delta t=-TU+\delta t$. Now $PU<TU<2PU$, so the spacing is $2t$, and $TU$ is a multiple of $4t$. So $C_j$ is a tie, and for both values of $\delta$
+\[
+ c_j=-TU,\qquad y_j=\RN(z),\qquad z:=q-TU,\qquad X_j=z+\delta t .
+\]
+The point $z$ is itself a tie. \emph{Upper case:} $z=(q-PU)-B/2$, where $q-PU$ is a multiple of $B$, and $N<z<2N$ since
+$z\ge N+6-2B-F-2F-B/2>N$. The spacing is $B$. \emph{Lower case:} $z=(N+2B-PU)-B/4$. Here $PU=2F\ge4B$, so
+$N/2<z<N$, the spacing is $B/2$, and $N+2B-PU$ is a multiple of $B/2$.
+
+So $X_j$ rounds upwards for $\delta=1$ and downwards for $\delta=-1$, while $y_j=\RN(z)$ is the same number for both.
+Choose $\delta=1$ if $\RN(z)<z$ and $\delta=-1$ otherwise. Then $y_j\ne\RN(X_j)$. All earlier outputs are correct because $j=K+1$. \qed
+
+\paragraph{Longer inputs.} A failing prefix of length $L$ remains a failing prefix. If zeros are
+appended, $s$, $c$ and $X$ do not change, so for each $n\ge L$ there is also an input whose \emph{last} output is wrong.
+This uses that zeros are admissible.
+
+\subsection{Short cases, $r\le6$}
+For $D>p$ use the witness for $D=p$, which satisfies \eqref{e:range} as well. So let $D=p-r$. Let $A_k(b)$ be the list
+$2-bU,\ 2-w_2U,\dots,2-w_kU$. The inputs are
+\begin{center}\small
+\begin{tabular}{c|c|l}
+\hline
+$r$ & $L$ & input \\ \hline
+0 & 3 & $U/2+t,\ 3U/2,\ 2-U$ \\
+1 & 4 & $U+t,\ 4U,\ 2-U,\ 2-2U$ \\
+2 & 5 & $1,\ 1+7U,\ 2-2U,\ 2U+t,\ -14U$ \\
+3 & 6 & $2-16U,\ 2-U,\ 2-2U,\ 2-2U,\ 1+12U,\ 5U-t$ \\
+4 & 8 & $A_7(16),\ -11U+t$ \\
+5 & 10 & $A_8(32),\ 56U,\ -23U-t$ \\
+6 & 14 & $A_8(32),\ 3/2+24U,\ 1/2+24U,\ -1/2-40U,\ 1/2+24U,\ -2+24U,\ -39U-t$ \\ \hline
+\end{tabular}
+\end{center}
+Direct evaluation of \eqref{e:alg}, with $F=2^{r-1}U$, $t=FU$ and $U\le1/64$, gives the following states.
+\begin{center}\small
+\begin{tabular}{c|l|c|l|c|c}
+\hline
+$r$ & $s_1,\dots,s_{L-1}$ & $c_{L-1}$ & $s_L$ and $C_L$ & $y_L$ & $\RN(X_L)$ \\ \hline
+0 & $U/2+t,\ 2U$ & $t$ & $2,\quad U+t$ & $2$ & $2+2U$ \\
+1 & $U+t,\ 5U,\ 2+4U$ & $t$ & $4,\quad 2U+t$ & $4$ & $4+4U$ \\
+2 & $1,\ 2+8U,\ 4+8U,\ 4+12U$ & $-5U$ & $4-2U,\quad -5U$ & $4-8U$ & $4-6U$ \\
+3 & $2-16U,\ 4-16U,\ 6-16U,\ 8-16U,\ 9$ & $-9U$ & $9+8U,\quad -12U-t$ & $9$ & $9-8U$ \\
+4 & $2i-16U$ & $-17U$ & $14-24U,\quad -20U+t$ & $14-48U$ & $14-40U$ \\
+5 & $2i-32U$ $(i\le8)$, $16+32U$ & $-29U$ & $16+16U,\quad -36U-t$ & $16-16U$ & $16-24U$ \\
+6 & $2i-32U$ $(i\le8)$, then $G$ & $-61U$ & $16+32U,\quad -68U-t$ & $16-32U$ & $16-40U$ \\ \hline
+\end{tabular}
+\end{center}
+Here $G$ is $35/2,\ 18+32U,\ 35/2,\ 18+32U,\ 16+64U$. In row 2 the low part is rounded one step earlier: $C_4=-5U+t$ is a tie and
+$c_4=-5U$, so $X_5=s_5+c_5+t$. In all other rows $C_L$ is a tie between two multiples
+of $2t$ and loses its last $t$. In each row
+$s_L+c_L$ is a tie of the final rounding, and the lost $\pm t$ decides which neighbour is right. This completes the proof of Theorem~\ref{t:main}. \qed
+
+\subsection{The bound for the exact pair is also sharp}
+\begin{prop}
+Let $p\ge7$ and $r\ge7$. The largest $n$ such that $s_n+c_n=X_n$ for all admissible inputs of length $n$ is
+$n=m=\lfloor2H/3+P/H\rfloor$. This also holds for nonnegative inputs.
+\end{prop}
+\proof
+One direction is Proposition~\ref{p:m}. For the other take $q_i=2i-2B$, $x_i=q_i-q_{i-1}-w_iU$ for $i\le m$, and
+$x_{m+1}=F+B-(H-a)U-t$. As in Lemma~\ref{l:wit}, $s_m=q_m$ and $c_m=-S_mU$. Because $(H-a)U+t<HU=B/2$, we get
+$F<x_{m+1}<2F$, $s_{m+1}=q_m+F+B$ and $C_{m+1}=-PU-t$. This is a tie on the grid $2t$ and goes to $-PU$. So $t$ is lost.
+\qed
+
+For $D=0$ the integer $m$ is the integer part of \eqref{e:LO}, as $2^q=2H$. So for $p\ge7$ and ties to even the
+sufficient condition \eqref{e:LO} of Lange and Oishi cannot be improved for the property it is about.
+
+\section{Nonnegative inputs}\label{s:pos}
+We prove Theorem~\ref{t:pos}: for $r\ge6$ and nonnegative inputs, all outputs through $m+1$ are correct, and
+$m+2$ terms can fail.
+
+\subsection{Safety through $m+1$}
+If $2a<H$ this is Proposition~\ref{p:extra}. Let $a=(2H-1)/3$, so $H\ge8$, and let $i=m+1$. As before only $|C_i|>PU$ needs care.
+For $r=6$ we have $m-H=5$, and for $r\ge7$ we saw $m-H\ge5$.
+
+\emph{A budget.} $|C_i|$ is at most $|e_1|+\dots+|e_i|$, while $w_1+\dots+w_i=S_{m+1}=P+a$. Hence
+\begin{equation}\label{e:budget}
+ \sum_{k\le i}(w_kU-|e_k|)<aU<HU .
+\end{equation}
+For the steps $k=H+1,\dots,i$ we have $w_k=H$. Call the rounding argument $g_k=s_{k-1}+x_k$. If $x_k=0$, then
+$e_k=0$ and the sum in \eqref{e:budget} is at least $HU$, which is impossible. So $x_k\ge F$ for these $k$. If $g_k\le N$, then
+$|e_k|\le HU/2$. This can happen for at most one $k$ in the range. If it happened for some $k>H+1$, then
+$s_{k-1}\leq N-F<N$, hence $g_{k-1}<N$, and it would happen twice. So it can happen at most for $k=H+1$.
+
+\emph{Case 1: $g_{H+1}\le N$.} By \eqref{e:budget}, $|C_i|\le(P+a-H/2)U$. As $i\ge H+2$, we have $g_i>N$, so $s_i\ge N$ is a multiple of
+$B$. Let $z=s_i+\sigma PU$ with $\sigma$ the sign of $C_i$. As in Proposition~\ref{p:extra}, $z$ is a multiple of $B$
+with $N-2\le z\le2N$ and distance at least $HU$ to its neighbours ($N$ divides $P$ and $N-2\ge H$ also for $H=8$). Both $X_i=s_i+C_i$ and $s_i+c_i$ differ from $z$ by at most
+$(a-H/2)U+t<HU/2$, since $a+1<H$. Both round to $z$.
+
+\emph{Case 2: $g_{H+1}>N$.} Then $s_{H+1}\ge N$, and $s_{H+1},\dots,s_i$ are multiples of $B$ in $[N,2N]$. $F$ is a multiple of
+$B$, since $F/B=P/(2N)$ is an integer. So $s_{k-1}+F$ is a floating-point number not exceeding $g_k$, and $s_k\ge s_{k-1}+F$ for
+$H+1<k\le i$. Therefore $s_i\ge N+(m-H)F\ge N+5F$. Now $z=s_i+\sigma PU=s_i\pm2F$ satisfies $N<z\le2N$ and is a multiple of $B$, so its
+neighbours are at distance at least $B$. The two numbers differ from $z$ by at most $aU+t<HU=B/2$, since $a+1<H$. Both round to $z$. \qed
+
+\subsection{Failure at $m+2$}
+Let $j=m+2$, $q_i=2i-2B$ for $1\le i<j$, $\eta=1$ if $D=0$ and $\eta=0$ otherwise, and define $x_i$ by \eqref{e:x}. We have
+$B\le1/2$ also for $r=6$. The proof of Lemma~\ref{l:wit} for the regular part applies in both cases for $H$: $q_i$ is
+a multiple of $4w_iU$, and the low part $C_{m+1}=-(P+a-\eta)U$ is representable since $a$ is odd in both cases.
+So $s_{j-1}=q_{j-1}$ and $c_{j-1}=-SU$ with $S=P+a-\eta$. Let $T=P+H$, $R=T-S=H-a+\eta$, thus $1\le R$ and $R+1<H$, and
+\[
+ x_j=F+B-RU+\delta t .
+\]
+As $RU+t<B/2$ and $2B\le F$, we have $F<x_j<2F$. All inputs are positive and admissible. The high part is $s_j=q:=q_{j-1}+F+B$, the low
+part $C_j=-TU+\delta t$ is a tie that goes to $-TU$ as in Section~\ref{s:fail}, and $z=q-TU=(q-PU)-B/2$. Using
+$m+1\ge H+3$,
+\[
+ z\ge N+6-3B/2-F>N,\qquad z<q\le2(2H-1)-B+F<2N .
+\]
+So $z$ is halfway between two multiples of $B$, which are neighbours. One of the two signs $\delta$ gives $y_j\ne\RN(X_j)$. \qed
+
+For $r\le5$ we have no complete result for nonnegative inputs. The witnesses for $r=0,1,3$ above have only positive terms, so
+there $K_+=K$. For $r=2,4,5$ exhaustive search at $p=7$ gives a first failure at 5, 8 and 11 terms.
+
+\section{Second-order compensation}
+We prove Theorem~\ref{t:second}. Let $r\geq3$ and let $M=K$, or $M=K_+$ for nonnegative inputs with $r\ge6$.
+
+\emph{Safety.} Before step $M$ no low addition is rounded, by Proposition~\ref{p:m}, because $M\le m+1$. So $e'_i=d_i=0$ for $i<M$, and both outputs agree with the
+first-order output. At step $M$ we have $c_M=\RN(C_M)$ and $d_M=e'_M=C_M-c_M$, exactly. The first version returns
+$\RN(s_M+\RN(c_M+d_M))=\RN(s_M+\RN(C_M))$, the first-order output, which is correct. In the second version $\RN(s_M+c_M)$ is the correct value $\RN(X_M)$. If $d_M\ne0$ this is the point $z$ of the
+proofs above, whose neighbours are at distance at least $HU$, while $|d_M|\le t<HU/2$. So adding $d_M$ does not change it.
+
+\emph{Failure.} At step $M+1$ of the long witnesses the low part is exact before the step, $c_{M+1}=-TU$ and $d_{M+1}=\delta t$. The first version rounds
+$-TU+\delta t$ to $-TU$ again and returns $\RN(z)$, which is wrong. The second version computes $\RN(z)$, and adding $\delta t$ to this
+floating-point number, whose neighbours are at distance much larger than $2t$, returns it unchanged.
+
+\emph{Short cases.} For $r=0,1$ the low part is not rounded through step $K$. For $r=2$ it can be rounded at step 4 for the first time, and the argument for safety applies with $z$ of
+Section~\ref{s:safe}, whose neighbours are at distance at least $2U$, against $|d_4|\le t=2U^2$. The witnesses for $r\le6$ lose exactly one $t$, now stored in $d$, and
+both final orders return the same wrong number for the same two reasons. \qed
+
+So the failures do not come from information lost in the accumulation: at the first failure the triple $(s,c,d)$ still
+represents the sum exactly. They come from rounding twice at the end. A correctly
+rounded sum of three numbers, for instance by \cite{BM}, repairs the output at that step. Second-order
+compensation with either of the two usual final orders does not.
+
+\section{Small precisions}\label{s:small}
+For $2\le p\le6$ exhaustive search gives the following first failing lengths $L$ for inputs of any sign.
+\begin{center}
+\begin{tabular}{c|ccccccc}
+\hline
+$p$ & $D=0$ & 1 & 2 & 3 & 4 & 5 & 6 \\ \hline
+2 & 6 & 4 & 3 & & & & \\
+3 & 7 & 5 & 4 & 3 & & & \\
+4 & 9 & 6 & 5 & 4 & 3 & & \\
+5 & 11 & 8 & 6 & 5 & 4 & 3 & \\
+6 & 14 & 10 & 8 & 6 & 5 & 4 & 3 \\ \hline
+\end{tabular}
+\end{center}
+For $D>p$ the value is 3, since two terms are always safe and the failing input for $D=p$ remains admissible. The formula of Theorem~\ref{t:main} gives the same values except for $D=0$,
+$p\le5$, where one more term is safe. The search keeps, for each reachable state $(s,c)$, the least and the greatest exact total. This is
+enough, because the change of state does not depend on the total and rounding is monotone.
+
+\section{Checks}
+The programs that accompany this paper are short and do the following.
+\begin{enumerate}
+\item In exact integer arithmetic, all witnesses for $7\le p\le30$ and $p=53,64,113$ with $p-D\le17$ (458 signed and 269
+nonnegative vectors) are run through \eqref{e:alg} and through both second-order versions. Each fails at the predicted length and
+at no earlier prefix.
+\item In the binary64 arithmetic of the machine, with an exact 128-bit reference for every prefix: $D=0$ fails first at term 156\,587\,350
+(where the computed value is \texttt{0x1.ffffffc000004p+27} and the correct one is
+\texttt{0x1.ffffffc000003p+27}), $D=23$ at term 54\,614, $D=24$ at
+38\,230 and $D=10$ at 4\,893\,356. The nonnegative witness for $D=0$ fails first at 156\,587\,351.
+\item Exhaustive search, by a separate program, gives the table for $p\le6$ and, for $p=7$, the values of Theorem~\ref{t:main} for $0\le D\le4$ and of
+Theorem~\ref{t:pos} for $D=0,1$.
+\item The built-in \texttt{sum} of CPython 3.14 uses this recurrence for lists of floats. For the 54\,614 terms with $D=23$
+its result is \texttt{0x1.fffffffff8004p+15}. The result of \texttt{math.fsum} is
+\texttt{0x1.fffffffff8003p+15}. This is an illustration, not a
+defect: the documentation promises better accuracy, not correct rounding.
+\end{enumerate}
+
+\section{Limits}
+The results concern the recurrence \eqref{e:alg} and its two second-order variants, in radix 2, with ties to even, with every operation rounded separately to the same
+precision, and with the range condition \eqref{e:range}. They do not cover Kahan's loop, other rules for ties, directed rounding, extended registers,
+or blocked and parallel summation. A failure at length $L$ is a statement about the worst input. For $r\le5$ the nonnegative case is
+open here. The proofs are on paper and not machine-checked. We could not read the theses, some of the older papers on compensated
+summation and \cite{L22} in full, and we searched for related work by web search only, so an earlier proof of part of this may
+exist.
+
+\paragraph{Use of AI.} The proofs, the programs and this text were produced with heavy use of AI systems. Two
+independent AI reviews re-derived the proofs of Theorem~\ref{t:main} and searched for counterexamples with their own programs; Theorems~\ref{t:pos} and~\ref{t:second} and the sharpness of the
+exact pair came out of these reviews and were then re-derived once more. No human expert and no journal has reviewed this work.
+
+\begin{thebibliography}{99}
+\bibitem{BJMM} S. Boldo, C.-P. Jeannerod, G. Melquiond and J.-M. Muller. Floating-point arithmetic. Acta Numerica 32, 203--290, 2023.
+doi 10.1017/S0962492922000101.
+\bibitem{BM} S. Boldo and G. Melquiond. Emulation of a FMA and correctly rounded sums: proved algorithms using rounding to odd. IEEE
+Transactions on Computers 57(4), 462--471, 2008. doi 10.1109/TC.2007.70819.
+\bibitem{DH} J. Demmel and Y. Hida. Accurate and efficient floating point summation. SIAM Journal on Scientific Computing, 2004.
+doi 10.1137/S1064827502407627.
+\bibitem{GB} L. Gao and F. Baidoo. Dekker's floating point number system and compensated summation algorithms. arXiv 2602.19452, 2026.
+\bibitem{Klein} A. Klein. A generalized Kahan--Babu\v{s}ka-summation-algorithm. Computing 76, 279--293, 2006.
+doi 10.1007/s00607-005-0139-x.
+\bibitem{KLLM} P. Kornerup, V. Lef\`evre, N. Louvet and J.-M. Muller. On the computation of correctly rounded sums. IEEE Transactions on
+Computers 61(3), 289--298, 2012. doi 10.1109/TC.2011.27.
+\bibitem{LO} M. Lange and S. Oishi. A note on Dekker's FastTwoSum algorithm. Numerische Mathematik 145, 383--403, 2020.
+doi 10.1007/s00211-020-01114-2.
+\bibitem{L22} M. Lange. Toward accurate and fast summation. ACM Transactions on Mathematical Software 48, 2022.
+doi 10.1145/3544488.
+\bibitem{LR} M. Lange and S. M. Rump. Faithfully rounded floating-point computations. ACM Transactions on Mathematical Software 46(3), 2020.
+doi 10.1145/3290955.
+\bibitem{Neumaier} A. Neumaier. Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen. ZAMM 54, 39--51, 1974.
+doi 10.1002/zamm.19740540106.
+\bibitem{ORO} T. Ogita, S. M. Rump and S. Oishi. Accurate sum and dot product. SIAM Journal on Scientific Computing 26(6), 1955--1988, 2005.
+doi 10.1137/030601818.
+\bibitem{Pichat} M. Pichat. Correction d'une somme en arithm\'etique \`a virgule flottante. Numerische Mathematik 19, 400--406, 1972.
+doi 10.1007/BF01404922.
+\bibitem{ROO} S. M. Rump, T. Ogita and S. Oishi. Accurate floating-point summation part II: sign, $K$-fold faithful and rounding to nearest. SIAM Journal on Scientific
+Computing 31(2), 1269--1302, 2008. doi 10.1137/07068816X.
+\bibitem{ZH} Y.-K. Zhu and W. B. Hayes. Algorithm 908: Online exact summation of floating-point streams. ACM Transactions on
+Mathematical Software 37(3), 37:1--37:13, 2010. doi 10.1145/1824801.1824815.
+\end{thebibliography}
+\end{document}
