@@ -69,6 +69,22 @@ New, as far as we could find:
 4. the exact limit for nonnegative inputs;
 5. second-order compensation fails at the same length.
 
+## Partial Lean proof
+
+Lean 4.19.0 checks the limit in the **widest case only**: when the exponents may span `D >= p` binades, for every `p >= 7`, the output is
+the correctly rounded sum for all inputs of length `n` if and only if `n <= 2`. This holds for the loop above and for both orders of
+second-order compensation, for the last output and for every prefix. At `p = 7` Lean also checks inputs that fail at every length
+above the stated limit `K`, for `D = 1` to `7`.
+
+Lean does **not** cover the general formula for `D < p`: neither that `K` terms are safe there nor, apart from `p = 7`,
+that `K + 1` terms can fail. So no row of the table above is proved in Lean, among them the binary32 and binary64 numbers. The limits for nonnegative
+inputs are not covered either. [STATUS.md](STATUS.md) goes through the claims one by one.
+
+    sh check.sh
+
+builds the [sources](lean) in a temporary directory with Lean 4.19.0 and its bundled library, and prints the axioms used. Set `LEAN`
+to the absolute path of the executable if it is not on PATH. The paper predates this addition.
+
 ## Reproduce
 
 Python 3.8 or later and GCC or Clang on a 64-bit machine, no other packages. Well under a
@@ -104,7 +120,7 @@ engine and other fonts, so line breaks will differ.
 * All nonzero inputs must lie in the stated exponent range. One smaller nonzero input is
   enough to leave the theorem.
 * For nonnegative inputs with `p - D <= 5` there is no complete result.
-* The proofs are on paper. There is no machine-checked proof. The programs check finitely
+* The proofs are on paper. Only the cases named above are also checked in Lean. The programs check finitely
   many cases.
 * The literature search used web search. Some older sources, and M. Lange's 2022 paper on
   summation into buckets (doi 10.1145/3544488), could not be read in full.
@@ -115,7 +131,8 @@ engine and other fonts, so line breaks will differ.
 The proofs, the programs and the text were produced with heavy use of AI systems.
 Independent AI reviews re-derived the proofs and searched for counterexamples with their own
 programs. The results on nonnegative inputs and second-order compensation came out of
-those reviews and were then re-derived once more. **No human expert and no journal has
+those reviews and were then re-derived once more. Another AI review compared the Lean statements
+with the paper, rebuilt the Lean proof and tested changed statements. **No human expert and no journal has
 reviewed this work.**
 
 ## Licence
