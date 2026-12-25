@@ -19,7 +19,9 @@ The paper with all proofs is [`paper/paper.pdf`](paper/paper.pdf) (LaTeX source 
 
 ## Statement
 
-Radix 2, precision `p >= 7` bits, rounding to nearest even, no overflow. The inputs are zeros or
+Radix 2, precision `p >= 7` bits, rounding to nearest even, gradual underflow. The exponent
+range must leave room: `E - D >= e_min` and `E + ceil(log2 n) + 1 <= e_max`, so that nothing
+overflows. The inputs are zeros or
 normal numbers whose exponents lie in `D + 1` consecutive binades,
 `2^(E-D) <= |x| < 2^(E+1)`, with any signs in any order. Let `r = max(0, p - D)`,
 `P = 2^r`, `H = 2^ceil(r/2)`.

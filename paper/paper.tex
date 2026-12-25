@@ -14,10 +14,7 @@
 \maketitle
 \begin{abstract}
 Neumaier's compensated summation keeps a running sum $s$ and a separate running sum $c$
-of the rounding errors, and returns $s+c$ rounded once. For binary
-floating-point arithmetic of precision $p\ge7$, rounding to nearest even, and normal inputs in
-$D+1$ consecutive binades we determine the largest $n$ for which the returned value is the
-correctly rounded exact sum for \emph{every} prefix of \emph{every} input of length $n$.
+of the rounding errors, and returns $s+c$ rounded once. For binary arithmetic of precision $p\ge7$ with rounding to nearest, ties to even, and gradual underflow, we determine the exact length limit for correct rounding of every prefix sum. Inputs may be zero or normal, with nonzero magnitudes in $[2^{E-D},2^{E+1})$ for integers $D\ge0$ and $E$. For a length $n$ we assume $E-D\ge e_{\min}$ and $E+\lceil\log_2 n\rceil+1\le e_{\max}$.
 With $r=p-D\ge3$, $P=2^r$ and $H=2^{\lceil r/2\rceil}$ it is the integer nearest to
 $2H/3+P/H$. A sufficient bound for one binade, $156\,587\,349$ terms in binary64,
 has been known since 2020 (Lange and Oishi). New, as far as we could find, are the exact limit,
