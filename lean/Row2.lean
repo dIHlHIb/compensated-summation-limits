@@ -1,0 +1,69 @@
+import Trace
+namespace Limits
+open Binary
+set_option maxHeartbeats 1100000
+
+theorem row2 {p D : Nat} (hp : 7 ≤ p) (hr : p-D=2) :
+    ∃ xs : List Int, xs.length=5 ∧ fails p D xs := by
+  have hp0 : 0 < p := by omega
+  let U := (↑(2^D:Nat):Int)
+  let Z := (↑(2^(p-2+D):Nat):Int)
+  obtain ⟨big,lo,base,prec,half,gz,gu⟩ := scaleData hp hr (by decide) (by decide) (by omega)
+  change 32*U ≤ Z at big
+  change 32 ≤ U at lo
+  change (↑(2^(p+D):Nat):Int)=4*Z at base
+  change (↑(2^p:Nat):Int)=4*U at prec
+  change (↑(2^(p-1):Nat):Int)=2*U at half
+  change OnGrid (D+5) Z at gz
+  change OnGrid D U at gu
+  have low : (↑(2^(p+1):Nat):Int)=8*U := by rw [Nat.pow_succ]; omega
+  have below : (↑(2^(p+2):Nat):Int)=16*U := by rw [Nat.pow_add]; omega
+  have ue : (↑(2^D:Nat):Int)=U := rfl
+  have ⟨b1,u1⟩ := sizesAt ue base 1
+  change (↑(2^(p+(D+1)):Nat):Int)=4*Z*2 at b1
+  change (↑(2^(D+1):Nat):Int)=U*2 at u1
+  have ⟨b2,u2⟩ := sizesAt ue base 2
+  change (↑(2^(p+(D+2)):Nat):Int)=4*Z*4 at b2
+  change (↑(2^(D+2):Nat):Int)=U*4 at u2
+  have ⟨b3,u3⟩ := sizesAt ue base 3
+  change (↑(2^(p+(D+3)):Nat):Int)=4*Z*8 at b3
+  change (↑(2^(D+3):Nat):Int)=U*8 at u3
+  have ⟨b4,u4⟩ := sizesAt ue base 4
+  change (↑(2^(p+(D+4)):Nat):Int)=4*Z*16 at b4
+  change (↑(2^(D+4):Nat):Int)=U*16 at u4
+  have ⟨b5,u5⟩ := sizesAt ue base 5
+  change (↑(2^(p+(D+5)):Nat):Int)=4*Z*32 at b5
+  change (↑(2^(D+5):Nat):Int)=U*32 at u5
+  have t0 := start p D
+  have t1 := advance (x:=2*Z) (s':=2*Z) (c':=0) (d':=0) hp0 t0
+    (legalAt (wordAt hp0 (gridLin (a:=2) (b:=0) (grid_weaken gz (by omega : D+0 ≤ D+5)) (uGrid (m:=0) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega))
+    (wordAt hp0 (gridLin (a:=2) (b:=0) (grid_weaken gz (by omega : D+0 ≤ D+5)) (uGrid (m:=0) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega))
+    (tiny hp0 (by omega) (by omega))
+    (tiny hp0 (by omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega)
+  have t2 := advance (x:=2*Z+7*U) (s':=4*Z+8*U) (c':=-1*U) (d':=0) hp0 t1
+    (legalAt (wordAt hp0 (gridLin (a:=2) (b:=7) (grid_weaken gz (by omega : D+0 ≤ D+5)) (uGrid (m:=0) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega))
+    (roundTie hp0 (gridLin (a:=4) (b:=2) (grid_weaken gz (by omega : D+2 ≤ D+5)) (uGrid (m:=2) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega) (by omega))
+    (tiny hp0 (by omega) (by omega))
+    (tiny hp0 (by omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega)
+  have t3 := advance (x:=4*Z-2*U) (s':=8*Z+8*U) (c':=-3*U) (d':=0) hp0 t2
+    (legalAt (wordAt hp0 (gridLin (a:=4) (b:=-2) (grid_weaken gz (by omega : D+0 ≤ D+5)) (uGrid (m:=0) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega))
+    (roundTie hp0 (gridLin (a:=8) (b:=1) (grid_weaken gz (by omega : D+3 ≤ D+5)) (uGrid (m:=3) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega) (by omega))
+    (tiny hp0 (by omega) (by omega))
+    (tiny hp0 (by omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega)
+  have t4 := advance (x:=2*U+1) (s':=8*Z+12*U) (c':=-5*U) (d':=1) hp0 t3
+    (legalAt (tiny hp0 (by omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega))
+    (roundTop hp0 (gridLin (a:=8) (b:=3) (grid_weaken gz (by omega : D+2 ≤ D+5)) (uGrid (m:=2) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega) (by omega))
+    (roundTie hp0 (gridLin (a:=0) (b:=-5) (grid_weaken gz (by omega : 2 ≤ D+5)) (grid_weaken (uGrid (m:=0) gu) (by omega : 2 ≤ D+0)) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega) (by omega))
+    (tiny hp0 (by omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega)
+  have t5 := advance (x:=-14*U) (s':=8*Z-2*U) (c':=-5*U) (d':=1) hp0 t4
+    (legalAt (roundTie hp0 (gridLin (a:=0) (b:=-14) (grid_weaken gz (by omega : 2 ≤ D+5)) (grid_weaken (uGrid (m:=0) gu) (by omega : 2 ≤ D+0)) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega))
+    (roundTie hp0 (gridLin (a:=8) (b:=-1) (grid_weaken gz (by omega : D+1 ≤ D+5)) (uGrid (m:=1) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega) (by omega))
+    (wordAt hp0 (gridLin (a:=0) (b:=-5) (grid_weaken gz (by omega : 1 ≤ D+5)) (grid_weaken (uGrid (m:=0) gu) (by omega : 1 ≤ D+0)) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega))
+    (tiny hp0 (by omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega)
+  exact ⟨_,rfl,finish (y:=8*Z-8*U) (z:=8*Z-6*U) t5
+    (roundTie hp0 (gridLin (a:=8) (b:=-2) (grid_weaken gz (by omega : D+2 ≤ D+5)) (uGrid (m:=2) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega) (by omega))
+    (roundTie hp0 (gridLin (a:=0) (b:=-5) (grid_weaken gz (by omega : 2 ≤ D+5)) (grid_weaken (uGrid (m:=0) gu) (by omega : 2 ≤ D+0)) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega) (by omega))
+    (roundTie hp0 (gridLin (a:=8) (b:=-4) (grid_weaken gz (by omega : D+1 ≤ D+5)) (uGrid (m:=1) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega) (by omega))
+    (roundTop hp0 (gridLin (a:=8) (b:=-3) (grid_weaken gz (by omega : D+1 ≤ D+5)) (uGrid (m:=1) gu) (by (try simp only [Int.reducePow]); omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega) (by omega) (by omega)) (by (try simp only [Nat.add_zero,Nat.add_assoc D,Nat.reduceAdd]); omega)⟩
+#print axioms row2
+end Limits
