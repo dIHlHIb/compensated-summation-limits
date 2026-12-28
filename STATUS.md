@@ -16,10 +16,8 @@ Notation of the paper: p is the precision, D+1 the number of binades, r = max(0,
 | Sharpness of the bound for the exact pair (s, c) | **NOT covered**. |
 | The numbers for bfloat16, binary16, binary32 and binary64, exhaustive searches for p ≤ 6, machine runs | The general signed formula covers those precisions. Individual entries, small-precision searches and machine runs are **not separately checked**. `#eval` evaluates K at p = 53. |
 
-The unchanged paper says the proofs are not machine-checked. This has
-been superseded for Theorem 1 and the signed part of Theorem 3 in the
-integer model. See the [module guide](lean/README.md) for the change
-to the long witnesses. In particular `exactThrough` proves exactness of
+The [module guide](lean/README.md) describes the long witnesses,
+which differ from those in the paper. In particular `exactThrough` proves exactness of
 the pair within its residual budget, without proving the separate
 optimality claim about the pair.
 

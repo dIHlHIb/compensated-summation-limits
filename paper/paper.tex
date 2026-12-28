@@ -449,7 +449,7 @@ defect: the documentation promises better accuracy, not correct rounding.
 The results concern the recurrence \eqref{e:alg} and its two second-order variants, in radix 2, with ties to even, with every operation rounded separately to the same
 precision, and with the range condition \eqref{e:range}. They do not cover Kahan's loop, other rules for ties, directed rounding, extended registers,
 or blocked and parallel summation. A failure at length $L$ is a statement about the worst input. For $r\le5$ the nonnegative case is
-open here. The proofs are on paper and not machine-checked. We could not read the theses, some of the older papers on compensated
+open here. For $p\ge7$ Lean proves the signed threshold for the final output and all prefixes of the three recurrences in the integer model. The nonnegative thresholds and sharpness for the exact pair remain outside Lean. We could not read the theses, some of the older papers on compensated
 summation and \cite{L22} in full, and we searched for related work by web search only, so an earlier proof of part of this may
 exist.
 

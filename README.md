@@ -91,7 +91,7 @@ inputs are not covered either. [STATUS.md](STATUS.md) goes through the claims on
     sh check.sh
 
 builds the [sources](lean) in a temporary directory with Lean 4.19.0 and its bundled library, and prints the axioms used. Set `LEAN`
-to the absolute path of the executable if it is not on PATH. The paper predates this addition.
+to the absolute path of the executable if it is not on PATH.
 
 ## Reproduce
 
@@ -136,11 +136,11 @@ engine and other fonts, so line breaks will differ.
 
 ## How this was made
 
-The proofs, the programs and the text were produced with heavy use of AI systems.
+By dIHlHIb. AI systems wrote the proofs, programs and text.
 Independent AI reviews re-derived the proofs and searched for counterexamples with their own
 programs. The results on nonnegative inputs and second-order compensation came out of
 those reviews and were then re-derived once more. Another AI review compared the earlier Lean statements
-with the paper, rebuilt that proof and tested changed statements. An independent AI reader compared the added Lean statements with the text. **No human expert and no journal has
+with the paper, rebuilt that proof and tested changed statements. An independent AI reader compared the added Lean statements with the text. **No human and no journal has
 reviewed this work.**
 
 ## Licence

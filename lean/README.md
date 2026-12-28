@@ -36,4 +36,4 @@ The variant witnesses establish the same length theorem for the same
 algorithm and admissible lists. The proof does not certify every printed
 intermediate value for the paper's particular long witnesses.
 
-Author dIHlHIb. Heavy AI assistance. No human expert or journal review.
+Author dIHlHIb. Written by AI systems. No human or journal review.
